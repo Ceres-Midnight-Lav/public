@@ -51,7 +51,8 @@ button:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
 .logo i{color:var(--acc)}
 .tag{font-weight:700;font-size:19px;color:var(--dim);text-align:center;margin-top:-2px}
 .trio{display:flex;justify-content:center;gap:22px;font-size:30px;line-height:1.2;margin:4px 0}
-.lead{text-align:center;margin:0 0 10px;font-size:16px}
+.lead{text-align:center;margin:0;font-size:16px}
+.how{text-align:center;margin:0 0 10px;font-size:14px;font-weight:500;color:var(--ink);line-height:1.6}
 .credit{display:flex;justify-content:center;align-items:baseline;gap:10px;margin:2px 0 0;font-size:16px;color:var(--dim)}
 .credit .jp{font-size:13px}
 .credit a{color:var(--acc);font:700 15px/1.2 ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace;font-variant-numeric:slashed-zero;text-decoration:none;border-bottom:1px solid currentColor;padding:6px 0 1px}
@@ -63,10 +64,11 @@ button:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
     <div class="tag">VOCAL RHYTHM ACTION</div>
     <div class="trio k" aria-hidden="true"><span class="ca">あ</span><span class="cn">ん</span><span class="ch">ひぁ</span></div>
     <p class="lead jp">声で叩く、硬派なリズムアクション。</p>
+    <p class="how jp">上から落ちてくる「あ」「ん」「ひぁ」が緑の線に重なった時に、同じ音を声に出すゲームです。</p>
     <button id="bStart" class="btn">Start<small class="jp">マイクで声を登録する</small></button>
     <button id="bQuick" class="btn gh hide">前回の声で始める</button>
     <p id="tErr" class="err jp"></p>
-    <p class="fine jp" style="text-align:center">マイクを使う。最新のSafari・Chrome向け。</p>
+    <p class="fine jp" style="text-align:center">マイクを使います。SafariかChromeで遊んでください。</p>
     <p class="credit"><span class="jp">作者</span><a href="https://x.com/hikkyk0m0ry" target="_blank" rel="noopener">X @hikkyk0m0ry</a></p>
   </div>
 </section>
@@ -91,7 +93,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
 input[type=range]::-moz-range-track{height:4px;background:var(--ln2)}
 input[type=range]::-moz-range-thumb{width:18px;height:28px;background:var(--acc);border:0;border-radius:2px}
 .lamps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.lamps b{display:flex;align-items:center;justify-content:center;height:76px;border:1px solid var(--ln2);font-size:30px;font-weight:400;color:var(--dim);background:#0c0c11}
+.lamps b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:92px;border:1px solid var(--ln2);font-size:30px;font-weight:400;line-height:1.1;color:var(--dim);background:#0c0c11}
+.lamps b i{font:700 20px/1 "Barlow Condensed",sans-serif;font-style:normal}
 .lamps b.on[data-c=a]{background:var(--ink);color:#07070a;border-color:var(--ink)}
 .lamps b.on[data-c=n]{background:var(--acc);color:#07070a;border-color:var(--acc)}
 .lamps b.on[data-c=h]{background:var(--ice);color:#07070a;border-color:var(--ice)}
@@ -106,11 +109,12 @@ input[type=range]::-moz-range-thumb{width:18px;height:28px;background:var(--acc)
       <p id="calMsg" class="calMsg jp"></p>
       <div id="slots" class="slots"><i></i><i></i><i></i></div>
       <div class="meter" aria-hidden="true"><b id="mLv"></b><u id="mThr"></u></div>
-      <label class="sens jp">感度<input id="sens" type="range" min="1" max="10" step="1"><output id="sensV"></output></label>
+      <label class="sens jp">マイクの感度<input id="sens" type="range" min="1" max="10" step="1"><output id="sensV"></output></label>
+      <p class="fine jp">声に反応しない時は感度を上げて、物音に反応する時は下げてください。白い棒が緑の線を越えると、声として聞き取ります。</p>
     </div>
     <div id="calTest" class="hide">
-      <div class="lamps k"><b data-c="a">あ</b><b data-c="n">ん</b><b data-c="h">ひぁ</b></div>
-      <p class="fine jp">試しに言ってみて。聞き分けた音のランプが点く。違う音で点く時は録り直すか、感度を変える。</p>
+      <div class="lamps"><b data-c="a"><span class="k">あ</span><i id="cA">0</i></b><b data-c="n"><span class="k">ん</span><i id="cN">0</i></b><b data-c="h"><span class="k">ひぁ</span><i id="cH">0</i></b></div>
+      <p class="fine jp">試しに「あ」「ん」「ひぁ」を1回ずつ言ってください。言った音のランプが光って数字が1つ増えれば、正しく聞き分けられています。違う音が光る時や、1回で2つ以上増える時は、「録り直す」を押すか、感度を変えてください。</p>
       <div class="row"><button id="bRedo" class="btn gh">録り直す</button><button id="bCalOk" class="btn">決定</button></div>
     </div>
   </div>
@@ -131,7 +135,8 @@ input[type=range]::-moz-range-thumb{width:18px;height:28px;background:var(--acc)
 .bs small{font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
 .opts{display:flex;flex-direction:column;gap:6px}
 .opt{display:grid;grid-template-columns:minmax(0,1fr) 44px 78px 44px;align-items:center;gap:6px;background:var(--pan);border:1px solid var(--ln);padding:4px 4px 4px 12px}
-.opt span{font-size:16px;font-weight:700;color:var(--dim)}
+.opt span{display:flex;flex-direction:column;line-height:1.15;font-size:16px;font-weight:700;color:var(--dim)}
+.opt span small{font-size:12px;font-weight:500;margin-top:2px}
 .opt button{height:44px;background:#16161d;border:1px solid var(--ln2);font-size:22px;font-weight:700;border-radius:2px}
 .opt b{text-align:center;font-size:21px;font-weight:700;white-space:nowrap}
 .opt .tog{grid-column:2/-1}
@@ -142,12 +147,38 @@ input[type=range]::-moz-range-thumb{width:18px;height:28px;background:var(--acc)
     <div class="hd">Music <b>Select</b></div>
     <div id="songs" class="songs"></div>
     <div class="opts">
-      <div class="opt"><span>SPEED</span><button data-k="speed" data-d="-0.5" aria-label="遅く">−</button><b id="vSpeed"></b><button data-k="speed" data-d="0.5" aria-label="速く">+</button></div>
-      <div class="opt"><span>OFFSET</span><button data-k="offset" data-d="-10" aria-label="判定を早く">−</button><b id="vOffset"></b><button data-k="offset" data-d="10" aria-label="判定を遅く">+</button></div>
-      <div class="opt"><span>BGM</span><button id="bBgm" class="tog"></button></div>
+      <div class="opt"><span>SPEED<small class="jp">文字が落ちてくる速さ</small></span><button data-k="speed" data-d="-0.5" aria-label="遅く">−</button><b id="vSpeed"></b><button data-k="speed" data-d="0.5" aria-label="速く">+</button></div>
+      <div class="opt"><span>OFFSET<small class="jp">声の遅れの補正</small></span><button data-k="offset" data-d="-10" aria-label="判定を早く">−</button><b id="vOffset"></b><button data-k="offset" data-d="10" aria-label="判定を遅く">+</button></div>
+      <div class="opt"><span>BGM<small class="jp">曲を流す</small></span><button id="bBgm" class="tog"></button></div>
+      <div class="opt"><span>TIMING<small class="jp">遅れを自動で測る</small></span><button id="bAdj" class="tog jp">自動で合わせる</button></div>
     </div>
-    <p class="fine jp">BGMはイヤホンの時だけON推奨。スピーカーだと曲の音までマイクが拾う。SLOWが多い時はOFFSETを上げる。</p>
+    <p class="fine jp">曲を選んでSTARTを押すと始まります。BGMは、イヤホンを使う時だけONにしてください。スピーカーから曲を流すと、マイクが曲の音まで拾ってしまいます。判定がSLOW（遅い）ばかりになる時は、「自動で合わせる」を使ってください。</p>
     <div class="row"><button id="bRecal" class="btn gh">声を録り直す</button><button id="bPlay" class="btn">Start</button></div>
+  </div>
+</section>
+
+<style>
+.adj{background:var(--pan);border:1px solid var(--ln);padding:20px 16px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.ring{width:168px;height:168px;border-radius:50%;border:3px solid var(--ln2);display:flex;align-items:center;justify-content:center;font-size:60px;font-weight:800;font-style:italic;color:var(--dim)}
+.ring .k{font-style:normal;font-weight:400}
+.ring.pre{border-color:var(--ink);color:var(--ink)}
+.ring.on{border-color:var(--acc);background:rgba(0,255,133,.2);color:var(--acc)}
+.dots{display:flex;gap:8px}
+.dots i{width:16px;height:16px;border:1px solid var(--ln2);display:block}
+.dots i.ok{background:var(--acc);border-color:var(--acc)}
+.dots i.ng{background:var(--ln2)}
+#adjRes{font-weight:700;font-size:15px;text-align:center;margin:0;min-height:1.5em}
+</style>
+<section id="sAdj" class="scr solid hide">
+  <div class="box">
+    <div class="hd">Timing <b>Check</b></div>
+    <div class="adj">
+      <div id="adjRing" class="ring"><span id="adjNum"></span></div>
+      <p id="adjMsg" class="calMsg jp"></p>
+      <div id="adjDots" class="dots"></div>
+      <p id="adjRes" class="jp"></p>
+    </div>
+    <div class="row"><button id="bAdjRe" class="btn gh">もう一回</button><button id="bAdjOk" class="btn">戻る</button></div>
   </div>
 </section>
 
@@ -159,9 +190,9 @@ input[type=range]::-moz-range-thumb{width:18px;height:28px;background:var(--acc)
 <section id="sPause" class="scr solid hide">
   <div class="box">
     <div class="hd">Pause</div>
-    <button id="bResume" class="btn">Resume</button>
-    <button id="bRetry1" class="btn gh">Retry</button>
-    <button id="bQuit" class="btn gh">Music Select</button>
+    <button id="bResume" class="btn">Resume<small class="jp">続ける</small></button>
+    <button id="bRetry1" class="btn gh">Retry<small class="jp">最初からやり直す</small></button>
+    <button id="bQuit" class="btn gh">Music Select<small class="jp">曲を選び直す</small></button>
   </div>
 </section>
 
@@ -199,7 +230,8 @@ input[type=range]::-moz-range-thumb{width:18px;height:28px;background:var(--acc)
       <div><span>FAST / SLOW</span><b id="rFs"></b></div>
     </div>
     <div class="vc"><span class="lbl">VOICE COUNT</span><div class="vcr"><em class="k ca">あ</em><b id="vA"></b><em class="k cn">ん</em><b id="vN"></b><em class="k ch">ひぁ</em><b id="vH"></b></div></div>
-    <div class="row"><button id="bRetry" class="btn gh">Retry</button><button id="bSel" class="btn">Select</button></div>
+    <p class="fine jp">FASTは声が早すぎた回数、SLOWは遅すぎた回数です。最後にゲージが70%以上あればクリアになります。VOICE COUNTは、ゲームが聞き取った声の回数です。</p>
+    <div class="row"><button id="bRetry" class="btn gh">Retry<small class="jp">もう一度</small></button><button id="bSel" class="btn">Select<small class="jp">曲を選ぶ</small></button></div>
     <p class="credit"><span>A/N</span><span class="jp">作者</span><a href="https://x.com/hikkyk0m0ry" target="_blank" rel="noopener">X @hikkyk0m0ry</a></p>
   </div>
 </section>
@@ -221,15 +253,15 @@ const SONGS=[
  {id:'sig',title:'Ah Signal',lv:2,bpm:100,key:57,m:[
   'a...a...','a...a...','n...n...','n...n...',
   'h...h...','h...h...','a...n...','a...h...',
-  'a.n.a...','a.n.h...','A===....','N===....',
-  'a.n.h...','a.n.a.n.','A=====..','h.......']},
+  'A=n.a...','A=n.h...','A===....','N===....',
+  'A=n.h...','A=n.A=n.','A=====..','h.......']},
  {id:'nas',title:'Nasal Drive',lv:6,bpm:128,key:50,m:[
-  'a.n.a.n.','a.n.a.n.','an..an..','an..an..',
-  'anan.n..','N===a.a.','a.a.N===','an.an.an',
-  'a.n.anan','N=======','a..a..a.','n..n..n.',
-  'an..an..','anananan','A===N===','an......']},
+  'A=n.A=n.','A=n.h...','an..an..','an..h...',
+  'anan.n..','N===a.a.','a.A=N===','an.an.h.',
+  'A=n.anA=','N=======','a..a..h.','n..n..n.',
+  'an..h...','anananan','A===N===','an..h...']},
  {id:'hya',title:'HYA//OVERDRIVE',lv:10,bpm:150,key:52,m:[
-  'a.n.h...','a.n.h...','h...h...','h.h.h...',
+  'A=n.h...','A=n.h...','h...h...','h.h.h...',
   'anan.h..','anan.h..','A===N===','h...h.h.',
   'anananan','h..anan.','h..anan.','N===..h.',
   'a.a.h.h.','anananan','A=======','h.......']}
@@ -292,10 +324,10 @@ async function openMic(){
 }
 function micErr(e){
   const n=e&&e.name;
-  if(e&&e.message==='nomic')return 'このブラウザではマイクが使えない。SafariかChromeで、https のページとして開いて。';
-  if(n==='NotAllowedError'||n==='SecurityError')return 'マイクが許可されなかった。ブラウザの設定でこのページのマイクを許可して、もう一度押して。';
-  if(n==='NotFoundError')return 'マイクが見つからない。';
-  return 'マイクを開けなかった（'+(n||'error')+'）。';
+  if(e&&e.message==='nomic')return 'このブラウザではマイクを使えません。SafariかChromeで開き直してください。';
+  if(n==='NotAllowedError'||n==='SecurityError')return 'マイクの使用が許可されていません。iPhoneは「設定」アプリで、使っているブラウザ（ChromeかSafari）の「マイク」をオンにしてから、もう一度ボタンを押してください。';
+  if(n==='NotFoundError')return 'マイクが見つかりません。';
+  return 'マイクを使えませんでした（'+(n||'error')+'）。ページを開き直して、もう一度試してください。';
 }
 const F={db:-120,sh:new Float32Array(NB)};
 function readMic(){
@@ -307,12 +339,12 @@ function readMic(){
 }
 
 /* ---------- 声の聞き分け ---------- */
-const VD={noise:-60,base0:-60,on:-46,off:-52,v:false,offN:0,pend:false,onT:0,buf:[],base:null,cur:null,runL:null,runN:0,runT:0,holdT:0,pk:-120,lo:-120,lock:false};
-function setThr(){VD.on=Math.max(VD.noise+24-ST.sens*2,-62);VD.off=VD.on-6;}
+const VD={noise:-60,base0:-60,on:-46,off:-52,v:false,offN:0,pend:false,onT:0,buf:[],base:null,cur:null,runL:null,runN:0,runT:0,holdT:0,pk:-120,lo:-120,lock:false,strong:0,baseN:0};
+function setThr(){VD.on=Math.max(VD.noise+24-ST.sens*2,-62);VD.off=VD.on-8;}
 const d2=(a,b)=>{let s=0;for(let i=0;i<NB;i++){const d=a[i]-b[i];s+=d*d;}return s};
 function clsOn(sh){const d={};for(const c of LANES){let m=d2(sh,TPL.on[c]);for(const x of TPL.onx[c])m=Math.min(m,d2(sh,x));d[c]=m;}const b=d.a<=d.n?'a':'n';return d.h<d[b]*.7?'h':b;}
 function clsSt(sh){return d2(sh,TPL.st.a)<=d2(sh,TPL.st.n)?'a':'n';}
-function onset(now,v){VD.v=true;VD.offN=0;VD.pend=true;VD.onT=now-.012;VD.buf=[Float32Array.from(F.sh)];VD.base=null;VD.cur=null;VD.runL=null;VD.runN=0;VD.pk=v;VD.lo=v;VD.lock=false;}
+function onset(now,v){VD.v=true;VD.offN=0;VD.pend=true;VD.onT=now-.012;VD.buf=[Float32Array.from(F.sh)];VD.base=null;VD.cur=null;VD.runL=null;VD.runN=0;VD.pk=v;VD.lo=v;VD.lock=false;VD.strong=1;VD.baseN=0;}
 function detect(now,emit){
   const v=F.db;
   if(!VD.v){
@@ -321,17 +353,20 @@ function detect(now,emit){
     return;
   }
   if(v>VD.pk){VD.pk=v;VD.lo=v;}else if(v<VD.lo)VD.lo=v;
-  if(v<VD.off){if(++VD.offN>=3){if(VD.pend)fin(now,emit);VD.v=false;VD.cur=null;VD.base=null;}return;}
-  VD.offN=0;
+  /* 声の終わりは4フレーム静かになってから。しきい値を越えたフレームが5つ未満の短い音（雑音）と、弱いまま終わった音は数えない */
+  if(v<VD.off){if(++VD.offN>=4){if(VD.pend&&VD.strong>=5&&VD.pk>=VD.on+3)fin(now,emit);VD.pend=false;VD.v=false;VD.cur=null;VD.base=null;}return;}
+  VD.offN=0;if(v>=VD.on)VD.strong++;
   /* 声が切れ切らないまま次の声が来た時（深く沈んで、また立ち上がった）も、新しい声として扱う */
   if(!VD.pend&&VD.pk-VD.lo>=14&&v-VD.lo>=10&&VD.lo<VD.on+8){onset(now,v);return;}
-  if(VD.pend){VD.buf.push(Float32Array.from(F.sh));if(VD.buf.length>=4)fin(now,emit);return;}
+  /* 出だしが弱い声は、はっきり強くなるまで待ってから聞き分ける */
+  if(VD.pend){VD.buf.push(Float32Array.from(F.sh));if(VD.strong>=5&&VD.pk>=VD.on+3)fin(now,emit);else if(VD.buf.length>=12){VD.pend=false;VD.lock=true;}return;}
   if(!TPL||VD.lock||now<VD.holdT||v<VD.on+2||v<VD.pk-18)return;
   const l=clsSt(F.sh);VD.cur=l;
-  /* 音の切り替わりは4フレーム続いた時だけ数える（消えていく声の尻尾を拾わないため） */
-  if(l===VD.base){VD.runL=null;VD.runN=0;return;}
-  if(l===VD.runL){if(++VD.runN>=4){VD.base=l;VD.runL=null;VD.runN=0;emit(l,VD.runT);}}
-  else{VD.runL=l;VD.runN=1;VD.runT=now-.012;}
+  /* 音の切り替わりは新しい音が4フレーム数えられた時だけ（消えていく声の尻尾を拾わないため）。1フレームだけ元の音に戻るブレは許し、切り替わりの時刻は最初のフレームに置く */
+  if(l===VD.base){if(++VD.baseN>=2){VD.runL=null;VD.runN=0;}return;}
+  VD.baseN=0;
+  if(VD.runL!==l){VD.runL=l;VD.runN=0;VD.runT=now-.028;}
+  if(++VD.runN>=4){VD.base=l;VD.runL=null;VD.runN=0;emit(l,VD.runT);}
 }
 function fin(now,emit){
   VD.pend=false;if(!TPL)return;
@@ -351,7 +386,7 @@ function calTick(now){
   const v=F.db;
   if(CAL.step===0){
     CAL.nb.push(v);
-    if(now-CAL.t0>1.2){const s=CAL.nb.slice().sort((x,y)=>x-y);VD.noise=VD.base0=Math.max(-90,Math.min(-28,s[Math.floor(s.length*.7)]||-60));setThr();CAL.step=CAL.quick?4:1;CAL.got=0;CAL.wait=now+.3;calUI();}
+    if(now-CAL.t0>1.2){const s=CAL.nb.slice().sort((x,y)=>x-y);VD.noise=VD.base0=Math.max(-90,Math.min(-28,s[Math.floor(s.length*.7)]||-60));setThr();CAL.step=CAL.quick?4:1;CAL.got=0;CAL.wait=now+.3;if(CAL.step===4)cntReset();calUI();}
     return;
   }
   if(CAL.step===4){detect(now,lamp);return;}
@@ -361,10 +396,10 @@ function calTick(now){
   if(v>=VD.off){CAL.offN=0;if(CAL.cap.length<60)CAL.cap.push(Float32Array.from(F.sh));return;}
   if(++CAL.offN<3)return;
   const f=CAL.cap;CAL.cap=null;
-  if(f.length<(c==='h'?4:6)){calMsg('短すぎた。もう少しはっきり。');return;}
+  if(f.length<(c==='h'?4:6)){calMsg('短すぎて聞き取れませんでした。もう少し長めに、はっきり言ってください。');return;}
   CAL.u[c].push({on:avgF(f.slice(0,4)),st:f.length>6?avgF(f.slice(5,40)):null});
   CAL.got++;
-  if(CAL.got>=3){if(CAL.step<3){CAL.step++;CAL.got=0;}else{buildTpl();CAL.step=4;}CAL.wait=now+.5;}
+  if(CAL.got>=3){if(CAL.step<3){CAL.step++;CAL.got=0;}else{buildTpl();CAL.step=4;cntReset();}CAL.wait=now+.5;}
   calUI();
 }
 function buildTpl(){
@@ -376,9 +411,9 @@ function buildTpl(){
 function calUI(){
   const s=CAL.step,c=CSTEP[s];
   $('calStep').textContent=s<4?'STEP '+(s+1)+'/4':'CHECK';
-  $('calName').textContent=s===0?'NOISE FLOOR':s<4?'VOICE SAMPLE':'DETECTION TEST';
+  $('calName').textContent=s===0?'周りの音を測る':s<4?'声を登録する':'聞き分けの確認';
   const k=$('calKana');k.textContent=s===0?'・・・':s<4?KANA[c]:'';k.className='calKana k'+(c?' c'+c:'')+(s===4?' hide':'');
-  $('calMsg').textContent=s===0?'周りの音を測ってる。少しだけ静かに。':s<4?'「'+KANA[c]+'」を3回。1回ずつ、間を空けて。':'';
+  $('calMsg').textContent=s===0?'周りの音の大きさを測っています。少しだけ静かにしてください。':s<4?'「'+KANA[c]+'」と3回言ってください。1回ごとに少し間を空けてください。':'';
   $('calMsg').classList.toggle('hide',s===4);
   document.querySelectorAll('.slots i').forEach((el,i)=>el.classList.toggle('on',i<CAL.got));
   $('slots').classList.toggle('hide',s===0||s===4);
@@ -386,20 +421,24 @@ function calUI(){
 }
 function calMsg(t){$('calMsg').textContent=t;clearTimeout(CAL.mt);CAL.mt=setTimeout(calUI,1300);}
 function calMeter(){const lo=VD.noise-6,sp=48;$('mLv').style.width=(Math.max(0,Math.min(1,(F.db-lo)/sp))*100).toFixed(1)+'%';$('mThr').style.left=(Math.max(0,Math.min(1,(VD.on-lo)/sp))*100).toFixed(1)+'%';}
-function lamp(c,t){const el=document.querySelector('.lamps b[data-c="'+c+'"]');if(el){el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),240);}log(c,t);}
+const CNT={a:0,n:0,h:0},CID={a:'cA',n:'cN',h:'cH'};
+function cntReset(){for(const c of LANES){CNT[c]=0;$(CID[c]).textContent='0';}}
+function lamp(c,t){const el=document.querySelector('.lamps b[data-c="'+c+'"]');if(el){el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),240);}CNT[c]++;$(CID[c]).textContent=CNT[c];log(c,t);}
 
 /* ---------- ゲーム ---------- */
 const G={s:null,ch:null,t0:0,T:-9,pts:0,combo:0,maxc:0,gauge:40,n:{p:0,gr:0,gd:0,m:0},fast:0,slow:0,vc:{a:0,n:0,h:0},jd:null,jdT:-9,jdD:undefined,beam:{a:-9,n:-9,h:-9},bomb:{a:-9,n:-9,h:-9},dl:[]};
 let screen='title',sel=0,wl=null;
 function show(s){
   screen=s;
-  for(const [id,k] of [['sTitle','title'],['sCal','cal'],['sSel','sel'],['sPause','pause'],['sRes','res']])$(id).classList.toggle('hide',k!==s);
+  for(const [id,k] of [['sTitle','title'],['sCal','cal'],['sSel','sel'],['sAdj','adj'],['sPause','pause'],['sRes','res']])$(id).classList.toggle('hide',k!==s);
   $('bPause').classList.toggle('hide',s!=='play');
 }
 async function wake(){try{if(navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null});}}catch(e){}}
 function startSong(s){
   stopBgm();
-  Object.assign(G,{s,ch:buildChart(s),pts:0,combo:0,maxc:0,gauge:40,n:{p:0,gr:0,gd:0,m:0},fast:0,slow:0,vc:{a:0,n:0,h:0},jd:null,jdT:-9,jdD:undefined,dl:[]});
+  Object.assign(G,{s,ch:buildChart(s),pts:0,combo:0,maxc:0,gauge:30,n:{p:0,gr:0,gd:0,m:0},fast:0,slow:0,vc:{a:0,n:0,h:0},jd:null,jdT:-9,jdD:undefined,dl:[]});
+  /* ゲージ: 全部PERFECTで+120%になるよう1ノーツ分を割り振る。ミスの減り方はLVで変える */
+  G.gp=120/G.ch.total;G.gm=2+s.lv*.3;
   if(actx.state!=='running')actx.resume();
   G.t0=actx.currentTime+.8;G.T=-.8;
   if(ST.bgm)startBgm(s,G.t0);
@@ -419,10 +458,10 @@ function onVoice(c,t){
 }
 function hit(k,d,c){
   G.n[k]++;
-  if(k==='m'){G.combo=0;G.gauge=Math.max(0,G.gauge-5);}
+  if(k==='m'){G.combo=0;G.gauge=Math.max(0,G.gauge-G.gm);}
   else{
     G.combo++;G.maxc=Math.max(G.maxc,G.combo);G.pts+=k==='p'?1:k==='gr'?.7:.3;
-    G.gauge=Math.min(100,G.gauge+(k==='p'?1.6:k==='gr'?1:.3));
+    G.gauge=Math.min(100,G.gauge+G.gp*(k==='p'?1:k==='gr'?.7:.2));
     if(c)G.bomb[c]=actx.currentTime;
     if(k!=='p'&&d!==undefined){if(d<0)G.fast++;else G.slow++;}
   }
@@ -455,6 +494,41 @@ function finish(){
   show('res');
 }
 function pause(){if(screen!=='play')return;actx.suspend();show('pause');}
+
+/* ---------- タイミングの自動調整 ---------- */
+const ADJ={t0:0,sp:.6,lead:4,n:8,hits:[],done:true,out:null};
+function adjStart(){
+  if(actx.state!=='running')actx.resume();
+  Object.assign(ADJ,{t0:actx.currentTime+.8,hits:[],done:false});
+  VD.v=false;VD.pend=false;
+  if(ADJ.out){try{ADJ.out.disconnect()}catch(e){}ADJ.out=null;}
+  if(ST.bgm){const o=actx.createGain();o.gain.value=.3;o.connect(actx.destination);for(let j=0;j<ADJ.lead+ADJ.n;j++)kick(o,ADJ.t0+j*ADJ.sp);ADJ.out=o;}
+  $('adjDots').innerHTML='<i></i>'.repeat(ADJ.n);$('adjRes').textContent='';$('bAdjRe').disabled=true;
+  show('adj');
+}
+function adjNear(j){const bt=ADJ.t0+(ADJ.lead+j)*ADJ.sp;let b=null;for(const h of ADJ.hits){const d=h-bt;if(Math.abs(d)<=.3&&(b===null||Math.abs(d)<Math.abs(b)))b=d;}return b;}
+function adjTick(now){
+  detect(now,(c,t)=>{log(c,t);ADJ.hits.push(t);});
+  if(ADJ.done)return;
+  const k=(now-ADJ.t0)/ADJ.sp,i=Math.floor(k),ph=k-i,ring=$('adjRing'),num=$('adjNum'),msg=$('adjMsg');
+  const dots=$('adjDots').children;
+  for(let j=0;j<ADJ.n;j++){if(k>ADJ.lead+j+.5&&!dots[j].className)dots[j].className=adjNear(j)===null?'ng':'ok';}
+  if(k<0){num.textContent='';ring.className='ring';msg.textContent='輪が光った瞬間に「あ」と言ってください。';return;}
+  if(i<ADJ.lead){num.className='';num.textContent=String(ADJ.lead-i);ring.className='ring'+(ph<.15?' pre':'');msg.textContent='数字が出ている間は、声を出さずにリズムを数えてください。';return;}
+  const m=i-ADJ.lead;
+  if(m<ADJ.n){num.className='k';num.textContent='あ';ring.className='ring'+(ph<.15?' on':'');msg.textContent='光ったら「あ」と言う　'+(m+1)+' / '+ADJ.n;return;}
+  if(k>ADJ.lead+ADJ.n+.5)adjFinish();
+}
+function adjFinish(){
+  ADJ.done=true;$('bAdjRe').disabled=false;$('adjRing').className='ring';
+  const ds=[];for(let j=0;j<ADJ.n;j++){const d=adjNear(j);if(d!==null)ds.push(d);}
+  if(ds.length<4){$('adjNum').textContent='';$('adjMsg').textContent='';$('adjRes').textContent='声を'+ds.length+'回しか聞き取れませんでした。「もう一回」を押して、やり直してください。';return;}
+  ds.sort((x,y)=>x-y);const mid=ds.slice(Math.floor(ds.length*.25),Math.ceil(ds.length*.75)),avg=mid.reduce((x,y)=>x+y,0)/mid.length;
+  const ms=Math.max(-200,Math.min(300,Math.round(avg*200)*5));
+  ST.offset=ms;save('an.set',ST);renderOpts();
+  $('adjNum').className='';$('adjNum').textContent=(ms>=0?'+':'')+ms;$('adjMsg').textContent='';
+  $('adjRes').textContent='声は平均で'+(Math.abs(ms)/1000).toFixed(3)+'秒'+(ms>=0?'遅れて':'早く')+'届いていました。この分を判定で補正するように合わせました（OFFSET '+(ms>=0?'+':'')+ms+'ms）。';
+}
 
 /* ---------- BGM（イヤホン用） ---------- */
 let bgm=null,nbuf=null;
@@ -582,7 +656,7 @@ function draw(now){
 function frame(){
   requestAnimationFrame(frame);
   const now=actx?actx.currentTime:0;
-  if(micOk&&actx.state==='running'){readMic();if(screen==='cal')calTick(now);else detect(now,onVoice);}
+  if(micOk&&actx.state==='running'){readMic();if(screen==='cal')calTick(now);else if(screen==='adj')adjTick(now);else detect(now,onVoice);}
   if(screen==='play'&&actx.state==='running')playTick(now);
   draw(now);
   if(screen==='cal')calMeter();
@@ -609,6 +683,9 @@ $('bPlay').onclick=()=>startSong(SONGS[sel]);
 $('songs').onclick=e=>{const b=e.target.closest('.song');if(!b)return;const i=+b.dataset.i;if(i===sel){startSong(SONGS[sel]);return;}sel=i;renderSongs();};
 document.querySelectorAll('.opt button[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,d=+b.dataset.d;if(k==='speed')ST.speed=Math.max(1,Math.min(4,Math.round((ST.speed+d)*2)/2));else ST.offset=Math.max(-200,Math.min(300,ST.offset+d));save('an.set',ST);renderOpts();});
 $('bBgm').onclick=()=>{ST.bgm=!ST.bgm;save('an.set',ST);renderOpts();};
+$('bAdj').onclick=adjStart;
+$('bAdjRe').onclick=adjStart;
+$('bAdjOk').onclick=()=>{ADJ.done=true;if(ADJ.out){try{ADJ.out.disconnect()}catch(e){}ADJ.out=null;}toSel();};
 $('sens').value=ST.sens;$('sensV').textContent=ST.sens;
 $('sens').oninput=e=>{ST.sens=+e.target.value;setThr();save('an.set',ST);$('sensV').textContent=ST.sens;};
 $('bPause').onclick=pause;
@@ -621,7 +698,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(screen=
 document.addEventListener('pointerdown',()=>{if(actx&&actx.state!=='running'&&screen!=='pause')actx.resume().catch(()=>{});},true);
 if(TPL)$('bQuick').classList.remove('hide');
 if(document.fonts&&document.fonts.load){document.fonts.load('20px '+FK,'あんひぁ').catch(()=>{});document.fonts.load('italic 800 40px '+FB).catch(()=>{});}
-window.AN={G,VD,CAL,ST,SONGS,startSong,toSel,ev:[],get screen(){return screen},get actx(){return actx}};
+window.AN={G,VD,CAL,ST,SONGS,ADJ,startSong,toSel,ev:[],get screen(){return screen},get actx(){return actx}};
 show('title');setThr();requestAnimationFrame(frame);
 }
 </script>
