@@ -248,7 +248,8 @@ const FK='"Dela Gothic One","Hiragino Kaku Gothic StdN","Noto Sans JP",sans-seri
 const FB='"Barlow Condensed","Arial Narrow",sans-serif';
 const WP=.07,WGR=.12,WGD=.17,LEAD=2,NB=12;
 
-/* 譜面: 1小節8マス(8分音符)。a=あ n=ん h=ひぁ / A,N=ロング(=で伸ばす) */
+/* 譜面: 1小節8マス(8分音符)。a=あ n=ん h=ひぁ / A,N=ロング(=で伸ばす)。
+   「ん」は実際には「（ぅ）ん」になって時間がかかるので、どの音も前の音から2マス以上あける。ロングの直後に「ひぁ」は置かない */
 const SONGS=[
  {id:'sig',title:'Ah Signal',lv:2,bpm:100,key:57,m:[
   'a...a...','a...a...','n...n...','n...n...',
@@ -256,15 +257,15 @@ const SONGS=[
   'A=n.a...','A=n.h...','A===....','N===....',
   'A=n.h...','A=n.A=n.','A=====..','h.......']},
  {id:'nas',title:'Nasal Drive',lv:6,bpm:128,key:50,m:[
-  'A=n.A=n.','A=n.h...','an..an..','an..h...',
-  'anan.n..','N===a.a.','a.A=N===','an.an.h.',
-  'A=n.anA=','N=======','a..a..h.','n..n..n.',
-  'an..h...','anananan','A===N===','an..h...']},
+  'A=n.A=n.','A=n.h...','a.n.a.n.','a.n.h...',
+  'a...n.n.','N===a.a.','a.A=N===','a.n.a.h.',
+  'A=n.a.n.','N=======','a..a..h.','n..n..n.',
+  'a.a.n...','a.n.a.n.','A===N===','a.n.h...']},
  {id:'hya',title:'HYA//OVERDRIVE',lv:10,bpm:150,key:52,m:[
   'A=n.h...','A=n.h...','h...h...','h.h.h...',
-  'anan.h..','anan.h..','A===N===','h...h.h.',
-  'anananan','h..anan.','h..anan.','N===..h.',
-  'a.a.h.h.','anananan','A=======','h.......']}
+  'a.n.a.n.','h.h.a.n.','A===N===','..h.h.h.',
+  'a.n.a.n.','h...a.n.','h.h.a.n.','N===..h.',
+  'a.a.h.h.','A=n.A=n.','A=====..','h.......']}
 ];
 
 const RG={};
@@ -272,7 +273,7 @@ function rgba(h,a){let c=RG[h];if(!c)c=RG[h]=[parseInt(h.slice(1,3),16),parseInt
 const load=k=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const ST=Object.assign({speed:2,offset:50,bgm:false,sens:5},load('an.set')||{});
-let TPL=load('an.voice');if(!TPL||TPL.v!==3)TPL=null;
+let TPL=load('an.voice');if(!TPL||TPL.v!==4)TPL=null;
 const BEST=load('an.best')||{};
 const pad7=n=>String(Math.max(0,Math.min(9999999,Math.round(n)))).padStart(7,'0');
 
@@ -311,7 +312,8 @@ function makeCtx(){
 async function openMic(){
   if(micOk)return;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('nomic');
-  const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});
+  /* エコー除去は切る。iPhoneではエコー除去を入れると通話用の音声処理が掛かり、大きな「あ」の直後の小さな「ん」が削られやすい。BGMはイヤホンで聞く前提 */
+  const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
   if(actx.state!=='running')await actx.resume();
   const src=actx.createMediaStreamSource(stream);
   an=actx.createAnalyser();an.fftSize=1024;an.smoothingTimeConstant=0;
@@ -339,15 +341,36 @@ function readMic(){
 }
 
 /* ---------- 声の聞き分け ---------- */
-const VD={noise:-60,base0:-60,on:-46,off:-52,v:false,offN:0,pend:false,onT:0,buf:[],base:null,cur:null,runL:null,runN:0,runT:0,holdT:0,pk:-120,lo:-120,lock:false,strong:0,baseN:0,fade:false,runV2:-120};
+const VD={noise:-60,base0:-60,on:-46,off:-52,v:false,offN:0,pend:false,onT:0,buf:[],base:null,cur:null,runL:null,runN:0,runT:0,runP:-120,holdT:0,pk:-120,lo:-120,lock:false,strong:0,baseN:0,re:false,pnu:null,lastC:null,prevC:null,lastT:-1e9,pb:null,dip:0};
 function setThr(){VD.on=Math.max(VD.noise+24-ST.sens*2,-62);VD.off=VD.on-8;}
 const d2=(a,b)=>{let s=0;for(let i=0;i<NB;i++){const d=a[i]-b[i];s+=d*d;}return s};
 function clsOn(sh){const d={};for(const c of LANES){let m=d2(sh,TPL.on[c]);for(const x of TPL.onx[c])m=Math.min(m,d2(sh,x));d[c]=m;}const b=d.a<=d.n?'a':'n';return d.h<d[b]*.7?'h':b;}
+/* 声の途中の聞き分けでは、そのままの形に加えて、いちばん強い帯域から30dB下を下限にした形でも比べる。
+   声が沈んだり小さくなったりした時に、雑音しか無い帯域で形が変わって別の音に見えるのを防ぐため。暗さもこの形で測る */
+function floorSh(sh,o){o=o||new Float32Array(NB);let m=-1e9;for(let i=0;i<NB;i++)m=Math.max(m,sh[i]);let s=0;for(let i=0;i<NB;i++){o[i]=Math.max(sh[i],m-30);s+=o[i];}s/=NB;for(let i=0;i<NB;i++)o[i]-=s;return o;}
+const FL=new Float32Array(NB);let TPLF=null,TPLFsrc=null;
+function stT(){if(TPLFsrc!==TPL){TPLFsrc=TPL;TPLF={a:floorSh(TPL.st.a),n:floorSh(TPL.st.n),an:TPL.st.an?floorSh(TPL.st.an):null};}return TPLF;}
 /* 声を切らずに来る「ん」は、単体の「ん」の手本と「あん」の中の「ん」の手本の近い方で比べる */
-function clsSt(sh){const da=d2(sh,TPL.st.a);let dn=d2(sh,TPL.st.n);if(TPL.st.an)dn=Math.min(dn,d2(sh,TPL.st.an));return da<=dn?'a':'n';}
-function onset(now,v){VD.v=true;VD.offN=0;VD.pend=true;VD.onT=now-.012;VD.buf=[Float32Array.from(F.sh)];VD.base=null;VD.cur=null;VD.runL=null;VD.runN=0;VD.pk=v;VD.lo=v;VD.lock=false;VD.strong=1;VD.baseN=0;VD.fade=false;}
+function clsRaw(sh){const da=d2(sh,TPL.st.a);let dn=d2(sh,TPL.st.n);if(TPL.st.an)dn=Math.min(dn,d2(sh,TPL.st.an));return da<=dn?'a':'n';}
+function clsFl(sh){const f=floorSh(sh,FL),T=stT();const da=d2(f,T.a);let dn=d2(f,T.n);if(T.an)dn=Math.min(dn,d2(f,T.an));return da<=dn?'a':'n';}
+/* そのままの形と、下限を付けた形の両方で同じ答えの時だけ、その音とする。食い違う時は今の音のまま */
+function clsSt(sh,base){const r=clsRaw(sh);return r===clsFl(sh)?r:(base||r);}
+/* 声の暗さ: 720〜3700Hzの強さを、120〜720Hzの強さと比べた値（dB）。「ん」や「ぅ」は「あ」よりずっと小さくなる */
+function nuOf(sh0){const sh=floorSh(sh0,FL);let h=0,l=0;for(let i=0;i<5;i++)l+=Math.pow(10,sh[i]/10);for(let i=5;i<10;i++)h+=Math.pow(10,sh[i]/10);return 10*Math.log10(h/l);}
+const dMin=(sh,arr)=>{let m=1e18;for(const x of arr)if(x)m=Math.min(m,d2(sh,x));return m;};
+/* 同じ息の中で、一度沈んでから立ち上がり直した声（「あ（ぅ）ん」の「ぅん」など）の聞き分け。
+   前の声より8dB以上暗ければ「ん」、8dB以上明るければ「あ」。それ以外は手本の近い方 */
+function clsRe(sh,nu){
+  const da=dMin(sh,[TPL.on.a,TPL.st.a,...TPL.onx.a]);
+  const dn=dMin(sh,[TPL.on.n,TPL.st.n,TPL.st.an,...TPL.onx.n]);
+  const dh=dMin(sh,[TPL.on.h,...TPL.onx.h]);
+  if(dh<Math.min(da,dn)*.5)return 'h';
+  if(VD.pnu!==null){if(VD.pnu-nu>=8)return 'n';if(nu-VD.pnu>=8)return 'a';}
+  return dn<da?'n':'a';
+}
+function onset(now,v,re){VD.v=true;VD.offN=0;VD.pend=true;VD.onT=now-.012;VD.buf=[Float32Array.from(F.sh)];VD.base=null;VD.cur=null;VD.runL=null;VD.runN=0;VD.pk=v;VD.lo=v;VD.lock=false;VD.strong=1;VD.baseN=0;VD.re=!!re;if(!re){VD.pnu=null;VD.lastC=VD.prevC=null;}VD.runP=v;}
 function detect(now,emit){
-  const v=F.db;
+  const v=F.db,em=(c,t)=>{VD.prevC=VD.lastC;VD.lastC=c;VD.lastT=t;emit(c,t);};
   if(!VD.v){
     if(v>VD.on)onset(now,v);
     else if(v<VD.on-6){VD.noise+=(Math.min(v,VD.base0+8)-VD.noise)*.004;setThr();}
@@ -355,28 +378,36 @@ function detect(now,emit){
   }
   if(v>VD.pk){VD.pk=v;VD.lo=v;}else if(v<VD.lo)VD.lo=v;
   /* 声の終わりは4フレーム静かになってから。しきい値を越えたフレームが4つ未満の短い音（雑音）と、弱いまま終わった音は数えない */
-  if(v<VD.off){if(++VD.offN>=4){if(VD.pend&&VD.strong>=4&&VD.pk>=VD.on+3)fin(now,emit);VD.pend=false;VD.v=false;VD.cur=null;VD.base=null;}return;}
+  if(v<VD.off){if(++VD.offN>=4){if(VD.pend&&VD.strong>=4&&VD.pk>=VD.on+3)fin(now,em);VD.pend=false;VD.v=false;VD.cur=null;VD.base=null;}return;}
   VD.offN=0;if(v>=VD.on)VD.strong++;
-  /* 声が切れ切らないまま次の声が来た時（深く沈んで、また立ち上がった）も、新しい声として扱う */
-  if(!VD.pend&&VD.pk-VD.lo>=14&&v-VD.lo>=10&&VD.lo<VD.on+8){onset(now,v);return;}
+  /* 同じ息の中で声が沈んで、また立ち上がった時は、新しい声として聞き分け直す。
+     「あ（ぅ）ん」の「ぅん」は、「あ」のピークから9dB以上沈んで、6dB以上立ち上がる。「ひぁ」の出だしから0.35秒は除く */
+  if(!VD.pend&&now-VD.onT>.1&&VD.pk-VD.lo>=9&&v-VD.lo>=6&&!(VD.cur==='h'&&now-VD.onT<.35)){VD.pb=VD.base;VD.dip=VD.pk-VD.lo;onset(now,v,true);return;}
   /* 出だしが弱い声は、はっきり強くなるまで待ってから聞き分ける */
-  if(VD.pend){VD.buf.push(Float32Array.from(F.sh));if(VD.strong>=4&&VD.pk>=VD.on+3)fin(now,emit);else if(VD.buf.length>=12){VD.pend=false;VD.lock=true;}return;}
-  if(!TPL||VD.lock||now<VD.holdT||v<VD.on+2||v<VD.pk-18)return;
-  const l=clsSt(F.sh);VD.cur=l;
-  /* 音の切り替わりは新しい音が3フレーム（約0.05秒）続いた時に数える。速い「あん」の短い「ん」を拾うため。
-     1フレームだけ元の音に戻るブレは許し、時刻は最初のフレームに置く。
-     2フレーム目から3フレーム目で6dB以上落ちていたら、消えていく声の尻尾として数えない */
-  if(VD.fade){if(v>VD.runV2)VD.fade=false;else return;}
-  if(l===VD.base){if(++VD.baseN>=2){VD.runL=null;VD.runN=0;}return;}
+  if(VD.pend){VD.buf.push(Float32Array.from(F.sh));if(VD.strong>=4&&VD.pk>=VD.on+3)fin(now,em);else if(VD.buf.length>=12){VD.pend=false;VD.lock=true;}return;}
+  if(!TPL||VD.lock||now<VD.holdT||v<VD.on+2||v<VD.pk-18){VD.runP=v;return;}
+  const l=clsSt(F.sh,VD.base);VD.cur=l;
+  /* 音の切り替わりは新しい音が3フレーム（約0.05秒）続いた時に数える。1フレームだけ元の音に戻るブレは許し、時刻は最初のフレームに置く。
+     直前のフレームより6dB以上落ちている間は、消えていく声の尻尾かもしれないので数えるのを待つ（8フレームまで）。
+     前に数えた音から0.15秒以内に、その前の音へ戻る切り替わりは、どっちつかずの声のブレとして数えない（「（ぅ）ん」は0.15秒より速くは来ない）。
+     出だしの聞き間違いをすぐ直す切り替わりは数える */
+  if(l===VD.base){if(++VD.baseN>=2){VD.runL=null;VD.runN=0;}VD.runP=v;return;}
   VD.baseN=0;
   if(VD.runL!==l){VD.runL=l;VD.runN=0;VD.runT=now-.028;}
-  if(++VD.runN===2)VD.runV2=v;
-  if(VD.runN>=3){VD.runL=null;VD.runN=0;if(v<VD.runV2-6){VD.fade=true;return;}VD.base=l;emit(l,VD.runT);}
+  VD.runN++;const fall=v<VD.runP-6;VD.runP=v;
+  if(VD.runN>=3&&!fall){VD.runL=null;VD.runN=0;if(VD.runT-VD.lastT<.15&&l===VD.prevC)return;VD.base=l;VD.pnu=nuOf(F.sh);em(l,VD.runT);}
+  else if(VD.runN>=8){VD.runL=null;VD.runN=0;}
 }
 function fin(now,emit){
   VD.pend=false;if(!TPL)return;
   const n=VD.buf.length,av=new Float32Array(NB);for(const f of VD.buf)for(let i=0;i<NB;i++)av[i]+=f[i]/n;
-  const c=clsOn(av);VD.base=c==='h'?'a':c;VD.cur=c;VD.holdT=now+.02;VD.lock=c==='h';emit(c,VD.onT);
+  /* 暗さは、立ち上がりの途中ではなく、強くなった最後の2フレームで測る */
+  const l2=VD.buf.slice(-2),a2=new Float32Array(NB);for(const f of l2)for(let i=0;i<NB;i++)a2[i]+=f[i]/l2.length;
+  const nu=nuOf(a2),c=VD.re?clsRe(av,nu):clsOn(av);VD.pnu=nu;
+  VD.base=c==='h'?'a':c;VD.cur=c;VD.holdT=now+.02;VD.lock=c==='h';
+  /* 沈む前と同じ音が立ち上がり直しただけの時は、2回目は数えない（0.25秒以内か、沈みが14dBより浅い揺れ） */
+  if(VD.re&&((c===VD.lastC&&VD.onT-VD.lastT<.25)||(c===VD.pb&&VD.dip<14)))return;
+  emit(c,VD.onT);
 }
 
 /* ---------- 声の登録 ---------- */
@@ -399,11 +430,21 @@ function calTick(now){
   const c=CSTEP[CAL.step];
   if(!CAL.cap){if(v>VD.on){CAL.cap=[Float32Array.from(F.sh)];CAL.offN=0;}return;}
   if(v>=VD.off){CAL.offN=0;if(CAL.cap.length<60)CAL.cap.push(Float32Array.from(F.sh));return;}
-  if(++CAL.offN<3)return;
+  /* 「あん」は「あ」と「ん」の間に短い切れ目（0.25秒まで）があってもよい */
+  if(++CAL.offN<(c==='an'?15:3))return;
   const f=CAL.cap;CAL.cap=null;
   if(f.length<(c==='h'?4:c==='an'?10:6)){calMsg('短すぎて聞き取れませんでした。もう少し長めに、はっきり言ってください。');return;}
-  if(c==='an')CAL.u.an.push({f:f.slice(0,60)});
-  else CAL.u[c].push({on:avgF(f.slice(0,4)),st:f.length>6?avgF(f.slice(5,40)):null});
+  /* 「あん」の後半が「ん」まで届いていない時は、やり直してもらう */
+  if(c==='an'){
+    /* 後半が前半より、登録した「ん」の側へ寄っているかで確かめる。本人の「あ」と「ん」の手本で比べるので、声の高さに左右されない。
+       「あ」だけの声も終わりの方は少し「ん」寄りになるので、登録した「あ」3回の寄り方より、はっきり大きい時だけ「あん」とする */
+    const sa=floorSh(avgF(CAL.u.a.map(u=>u.st||u.on))),sn=floorSh(avgF(CAL.u.n.map(u=>u.st||u.on))),ref=Math.max(d2(sa,sn),1e-6);
+    const mv=fr=>{const sp=splitAn(fr);if(!sp)return -1e9;const n=floorSh(sp.n),al=floorSh(sp.al);return((d2(n,sa)-d2(n,sn))-(d2(al,sa)-d2(al,sn)))/ref;};
+    let base=0;for(const u of CAL.u.a)if(u.f&&u.f.length>=10)base=Math.max(base,mv(u.f));
+    if(mv(f)<Math.max(.5,base+.5)){calMsg('「ん」が聞き取れませんでした。「あ」に続けて「ん」まで言ってください。');return;}
+    CAL.u.an.push({f:f.slice(0,60)});
+  }
+  else CAL.u[c].push({on:avgF(f.slice(0,4)),st:f.length>6?avgF(f.slice(5,40)):null,f:c==='a'?f.slice(0,60):null});
   CAL.got++;
   if(CAL.got>=3){if(CAL.step<CT-1){CAL.step++;CAL.got=0;}else{buildTpl();CAL.step=CT;cntReset();}CAL.wait=now+.5;}
   calUI();
@@ -412,14 +453,16 @@ function calTick(now){
 function splitAn(fr){
   const n=fr.length;if(n<10)return null;let best=-1,bc=1e18;
   for(let k=5;k<=n-4;k++){const L=avgF(fr.slice(2,k)),R=avgF(fr.slice(k,n-1));let c=0;for(let i=2;i<k;i++)c+=d2(fr[i],L);for(let i=k;i<n-1;i++)c+=d2(fr[i],R);if(c<bc){bc=c;best=k;}}
-  return best<0?null:avgF(fr.slice(best+1,n-1));
+  return best<0?null:{a:avgF(fr.slice(0,4)),al:avgF(fr.slice(2,best)),n:avgF(fr.slice(best+1,n-1))};
 }
 function buildTpl(){
   const on={},onx={},st={};
   for(const c of LANES){on[c]=Array.from(avgF(CAL.u[c].map(u=>u.on)));onx[c]=CAL.u[c].map(u=>Array.from(u.on));}
   for(const c of ['a','n']){const s=CAL.u[c].map(u=>u.st).filter(Boolean);st[c]=Array.from(avgF(s.length?s:CAL.u[c].map(u=>u.on)));}
-  const an=CAL.u.an.map(u=>splitAn(u.f)).filter(Boolean);st.an=an.length?Array.from(avgF(an)):st.n;
-  TPL={v:3,on,onx,st};save('an.voice',TPL);$('bQuick').classList.remove('hide');
+  const an=CAL.u.an.map(u=>splitAn(u.f)).filter(Boolean);st.an=an.length?Array.from(avgF(an.map(x=>x.n))):st.n;
+  /* 「あん」の「あ」は「ん」に引っ張られて少し暗くなるので、その出だしも「あ」の例に加える */
+  for(const x of an)onx.a.push(Array.from(x.a));
+  TPL={v:4,on,onx,st};save('an.voice',TPL);$('bQuick').classList.remove('hide');
 }
 function calUI(){
   const s=CAL.step,c=CSTEP[s];
@@ -428,7 +471,7 @@ function calUI(){
   const k=$('calKana');
   if(c==='an')k.innerHTML='<span class="ca">あ</span><span class="cn">ん</span>';else k.textContent=s===0?'・・・':s<CT?CLBL[c]:'';
   k.className='calKana k'+(c&&c!=='an'?' c'+c:'')+(s===CT?' hide':'');
-  $('calMsg').textContent=s===0?'周りの音の大きさを測っています。少しだけ静かにしてください。':c==='an'?'「あん」と3回言ってください。「あ」から「ん」へ、声を切らずにつなげてください。':s<CT?'「'+CLBL[c]+'」と3回言ってください。1回ごとに少し間を空けてください。':'';
+  $('calMsg').textContent=s===0?'周りの音の大きさを測っています。少しだけ静かにしてください。':c==='an'?'ゲームで言う時と同じ言い方で、「あん」と3回言ってください。':s<CT?'「'+CLBL[c]+'」と3回言ってください。1回ごとに少し間を空けてください。':'';
   $('calMsg').classList.toggle('hide',s===CT);
   document.querySelectorAll('.slots i').forEach((el,i)=>el.classList.toggle('on',i<CAL.got));
   $('slots').classList.toggle('hide',s===0||s===CT);
