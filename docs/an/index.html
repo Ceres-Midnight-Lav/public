@@ -13,10 +13,10 @@
 /* VOICE   deadpan arcade: a strict rhythm machine that is played with moans
    IDEA    the cabinet screen of a hardcore rhythm game
    PICTURE the three-lane note highway and judge line, live behind every menu
-   COLOUR  near-black ground, white ink, crimson accent; lanes white, crimson, ice
+   COLOUR  near-black ground, white ink, fluorescent green accent; lanes white, green, ice
    TYPE    Barlow Condensed for numbers and labels, Dela Gothic One for the kana
    LAYOUT  phone: HUD on top, highway full height, lane keys at the bottom; wide: readouts beside the highway */
-:root{--bg:#07070a;--pan:#0e0e13;--ln:#26262f;--ln2:#3a3a45;--ink:#f3f3f6;--dim:#8d8d99;--red:#ff2441;--ice:#8fd6ff;color-scheme:dark}
+:root{--bg:#07070a;--pan:#0e0e13;--ln:#26262f;--ln2:#3a3a45;--ink:#f3f3f6;--dim:#8d8d99;--acc:#00ff85;--warn:#ffb347;--ice:#8fd6ff;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 "Barlow Condensed","Arial Narrow","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -25,7 +25,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .jp{font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;font-weight:700}
 .hide{display:none!important}
 button{font:inherit;color:inherit;cursor:pointer}
-.ca{color:var(--ink)}.cn{color:var(--red)}.ch{color:var(--ice)}
+.ca{color:var(--ink)}.cn{color:var(--acc)}.ch{color:var(--ice)}
 </style>
 </head>
 <body>
@@ -38,20 +38,24 @@ button{font:inherit;color:inherit;cursor:pointer}
 .solid{background:rgba(7,7,10,.93)}
 .box{width:100%;max-width:440px;display:flex;flex-direction:column;gap:12px;margin:auto 0}
 .hd{font-weight:800;font-style:italic;font-size:32px;line-height:1.05;text-transform:uppercase;border-bottom:1px solid var(--ln);padding-bottom:8px}
-.hd b{color:var(--red);font-weight:800}
-.btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;width:100%;padding:8px 16px;border:1px solid var(--red);background:var(--red);color:#fff;font-weight:700;font-size:23px;line-height:1.05;text-transform:uppercase;border-radius:2px}
+.hd b{color:var(--acc);font-weight:800}
+.btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;width:100%;padding:8px 16px;border:1px solid var(--acc);background:var(--acc);color:#07070a;font-weight:700;font-size:23px;line-height:1.05;text-transform:uppercase;border-radius:2px}
 .btn small{font-size:13px;opacity:.92;text-transform:none}
 .btn.gh{background:transparent;border-color:var(--ln2);color:var(--ink)}
 .btn:active{filter:brightness(1.2);transform:translateY(1px)}
 button:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .fine{font-size:13px;color:var(--dim);margin:0;font-weight:500}
-.err{color:var(--red);font-size:15px;margin:0;text-align:center}
+.err{color:var(--warn);font-size:15px;margin:0;text-align:center}
 .logo{font-weight:800;font-style:italic;font-size:clamp(110px,34vw,200px);line-height:.86;letter-spacing:-.02em;text-align:center}
-.logo i{color:var(--red)}
+.logo i{color:var(--acc)}
 .tag{font-weight:700;font-size:19px;color:var(--dim);text-align:center;margin-top:-2px}
 .trio{display:flex;justify-content:center;gap:22px;font-size:30px;line-height:1.2;margin:4px 0}
 .lead{text-align:center;margin:0 0 10px;font-size:16px}
+.credit{display:flex;justify-content:center;align-items:baseline;gap:10px;margin:2px 0 0;font-size:16px;color:var(--dim)}
+.credit .jp{font-size:13px}
+.credit a{color:var(--acc);font:700 15px/1.2 ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace;font-variant-numeric:slashed-zero;text-decoration:none;border-bottom:1px solid currentColor;padding:6px 0 1px}
+.credit a:active{opacity:.7}
 </style>
 <section id="sTitle" class="scr dim">
   <div class="box">
@@ -63,6 +67,7 @@ button:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
     <button id="bQuick" class="btn gh hide">前回の声で始める</button>
     <p id="tErr" class="err jp"></p>
     <p class="fine jp" style="text-align:center">マイクを使う。最新のSafari・Chrome向け。</p>
+    <p class="credit"><span class="jp">作者</span><a href="https://x.com/hikkyk0m0ory" target="_blank" rel="noopener">X @hikkyk0m0ory</a></p>
   </div>
 </section>
 
@@ -74,21 +79,21 @@ button:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
 .calMsg{margin:0;font-size:15px;text-align:center;min-height:1.5em}
 .slots{display:flex;justify-content:center;gap:10px}
 .slots i{width:30px;height:30px;border:1px solid var(--ln2);display:block}
-.slots i.on{background:var(--red);border-color:var(--red)}
+.slots i.on{background:var(--acc);border-color:var(--acc)}
 .meter{position:relative;height:12px;background:#15151c;border:1px solid var(--ln)}
 .meter b{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ink)}
-.meter u{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--red);left:50%}
+.meter u{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--acc);left:50%}
 .sens{display:grid;grid-template-columns:auto minmax(0,1fr) 1.6em;align-items:center;gap:12px;font-size:14px}
 .sens output{font-weight:700;text-align:right;font-family:"Barlow Condensed",sans-serif;font-size:20px}
 input[type=range]{-webkit-appearance:none;appearance:none;height:40px;background:transparent;width:100%;margin:0}
 input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--ln2)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:28px;margin-top:-12px;background:var(--red);border:0;border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:28px;margin-top:-12px;background:var(--acc);border:0;border-radius:2px}
 input[type=range]::-moz-range-track{height:4px;background:var(--ln2)}
-input[type=range]::-moz-range-thumb{width:18px;height:28px;background:var(--red);border:0;border-radius:2px}
+input[type=range]::-moz-range-thumb{width:18px;height:28px;background:var(--acc);border:0;border-radius:2px}
 .lamps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .lamps b{display:flex;align-items:center;justify-content:center;height:76px;border:1px solid var(--ln2);font-size:30px;font-weight:400;color:var(--dim);background:#0c0c11}
 .lamps b.on[data-c=a]{background:var(--ink);color:#07070a;border-color:var(--ink)}
-.lamps b.on[data-c=n]{background:var(--red);color:#fff;border-color:var(--red)}
+.lamps b.on[data-c=n]{background:var(--acc);color:#07070a;border-color:var(--acc)}
 .lamps b.on[data-c=h]{background:var(--ice);color:#07070a;border-color:var(--ice)}
 #calTest{display:flex;flex-direction:column;gap:12px}
 </style>
@@ -114,10 +119,10 @@ input[type=range]::-moz-range-thumb{width:18px;height:28px;background:var(--red)
 <style>
 .songs{display:flex;flex-direction:column;gap:8px}
 .song{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:12px;text-align:left;padding:10px 12px;background:var(--pan);border:1px solid var(--ln);border-radius:2px;min-height:70px}
-.song.on{border-color:var(--red);background:#16090d}
+.song.on{border-color:var(--acc);background:#06170e}
 .lv{display:flex;flex-direction:column;align-items:center;line-height:1;font-weight:800;font-style:italic;font-size:34px}
 .lv small{font-size:12px;font-weight:700;font-style:normal;color:var(--dim)}
-.song.on .lv{color:var(--red)}
+.song.on .lv{color:var(--acc)}
 .st{display:flex;flex-direction:column;line-height:1.15}
 .st b{font-size:24px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .st small{font-size:14px;color:var(--dim);white-space:nowrap}
@@ -130,7 +135,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:28px;background:var(--red)
 .opt button{height:44px;background:#16161d;border:1px solid var(--ln2);font-size:22px;font-weight:700;border-radius:2px}
 .opt b{text-align:center;font-size:21px;font-weight:700;white-space:nowrap}
 .opt .tog{grid-column:2/-1}
-.opt .tog.on{background:var(--red);border-color:var(--red)}
+.opt .tog.on{background:var(--acc);border-color:var(--acc);color:#07070a}
 </style>
 <section id="sSel" class="scr solid hide">
   <div class="box">
@@ -165,12 +170,12 @@ input[type=range]::-moz-range-thumb{width:18px;height:28px;background:var(--red)
 .rsong{font-size:25px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rmeta{font-size:15px;color:var(--dim);white-space:nowrap}
 .rmain{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:16px;background:var(--pan);border:1px solid var(--ln);padding:12px 16px}
-.rank{font-weight:800;font-style:italic;font-size:96px;line-height:.9;color:var(--red);min-width:1.2em;text-align:center}
+.rank{font-weight:800;font-style:italic;font-size:96px;line-height:.9;color:var(--acc);min-width:1.2em;text-align:center}
 .rsc{display:flex;flex-direction:column;align-items:flex-end}
 .lbl{font-size:13px;font-weight:700;color:var(--dim)}
 .rscore{font-weight:800;font-style:italic;font-size:clamp(40px,12vw,56px);line-height:1;font-variant-numeric:tabular-nums}
 .rclear{font-weight:800;font-style:italic;font-size:22px}
-.rclear.ok{color:var(--ink)}.rclear.ng{color:var(--red)}.rclear.fc{color:var(--ice)}
+.rclear.ok{color:var(--acc)}.rclear.ng{color:var(--dim)}.rclear.fc{color:var(--ice)}
 .rt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--ln);border:1px solid var(--ln)}
 .rt div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;background:var(--pan);padding:6px 12px}
 .rt span{font-size:14px;font-weight:700;color:var(--dim);white-space:nowrap}
@@ -195,6 +200,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:28px;background:var(--red)
     </div>
     <div class="vc"><span class="lbl">VOICE COUNT</span><div class="vcr"><em class="k ca">あ</em><b id="vA"></b><em class="k cn">ん</em><b id="vN"></b><em class="k ch">ひぁ</em><b id="vH"></b></div></div>
     <div class="row"><button id="bRetry" class="btn gh">Retry</button><button id="bSel" class="btn">Select</button></div>
+    <p class="credit"><span>A/N</span><span class="jp">作者</span><a href="https://x.com/hikkyk0m0ory" target="_blank" rel="noopener">X @hikkyk0m0ory</a></p>
   </div>
 </section>
 
@@ -203,9 +209,9 @@ input[type=range]::-moz-range-thumb{width:18px;height:28px;background:var(--red)
 'use strict';
 const $=id=>document.getElementById(id);
 const cv=$('cv'),g=cv.getContext('2d');
-const C={bg:'#07070a',fld:'#0b0b10',ln:'#26262f',ln2:'#3a3a45',ink:'#f3f3f6',dim:'#8d8d99',red:'#ff2441',ice:'#8fd6ff'};
+const C={bg:'#07070a',fld:'#0b0b10',ln:'#26262f',ln2:'#3a3a45',ink:'#f3f3f6',dim:'#8d8d99',acc:'#00ff85',warn:'#ffb347',ice:'#8fd6ff'};
 const LANES=['a','n','h'],KANA={a:'あ',n:'ん',h:'ひぁ'};
-const NC={a:'#f3f3f6',n:'#ff2441',h:'#8fd6ff'},NT={a:'#07070a',n:'#ffffff',h:'#07070a'};
+const NC={a:'#f3f3f6',n:'#00ff85',h:'#8fd6ff'},NT={a:'#07070a',n:'#07070a',h:'#07070a'};
 const FK='"Dela Gothic One","Hiragino Kaku Gothic StdN","Noto Sans JP",sans-serif';
 const FB='"Barlow Condensed","Arial Narrow",sans-serif';
 const WP=.07,WGR=.12,WGD=.17,LEAD=2,NB=12;
@@ -213,10 +219,10 @@ const WP=.07,WGR=.12,WGD=.17,LEAD=2,NB=12;
 /* 譜面: 1小節8マス(8分音符)。a=あ n=ん h=ひぁ / A,N=ロング(=で伸ばす) */
 const SONGS=[
  {id:'sig',title:'Ah Signal',lv:2,bpm:100,key:57,m:[
-  'a...a...','a...a...','a.a.a...','a.......',
-  'n...n...','n...n...','a...n...','a...n...',
-  'a.n.a...','a.n.a...','A===....','N===....',
-  'a.n.a.n.','a.n.a.n.','A=======','n.......']},
+  'a...a...','a...a...','n...n...','n...n...',
+  'h...h...','h...h...','a...n...','a...h...',
+  'a.n.a...','a.n.h...','A===....','N===....',
+  'a.n.h...','a.n.a.n.','A=====..','h.......']},
  {id:'nas',title:'Nasal Drive',lv:6,bpm:128,key:50,m:[
   'a.n.a.n.','a.n.a.n.','an..an..','an..an..',
   'anan.n..','N===a.a.','a.a.N===','an.an.an',
@@ -234,7 +240,7 @@ function rgba(h,a){let c=RG[h];if(!c)c=RG[h]=[parseInt(h.slice(1,3),16),parseInt
 const load=k=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const ST=Object.assign({speed:2,offset:50,bgm:false,sens:5},load('an.set')||{});
-let TPL=load('an.voice');if(!TPL||TPL.v!==1)TPL=null;
+let TPL=load('an.voice');if(!TPL||TPL.v!==2)TPL=null;
 const BEST=load('an.best')||{};
 const pad7=n=>String(Math.max(0,Math.min(9999999,Math.round(n)))).padStart(7,'0');
 
@@ -301,12 +307,12 @@ function readMic(){
 }
 
 /* ---------- 声の聞き分け ---------- */
-const VD={noise:-60,base0:-60,on:-46,off:-52,v:false,offN:0,pend:false,onT:0,buf:[],base:null,cur:null,runL:null,runN:0,runT:0,holdT:0,pk:-120,lo:-120};
+const VD={noise:-60,base0:-60,on:-46,off:-52,v:false,offN:0,pend:false,onT:0,buf:[],base:null,cur:null,runL:null,runN:0,runT:0,holdT:0,pk:-120,lo:-120,lock:false};
 function setThr(){VD.on=Math.max(VD.noise+24-ST.sens*2,-62);VD.off=VD.on-6;}
 const d2=(a,b)=>{let s=0;for(let i=0;i<NB;i++){const d=a[i]-b[i];s+=d*d;}return s};
-function clsOn(sh){let bc='a',bd=1e18;for(const c of LANES){const d=d2(sh,TPL.on[c]);if(d<bd){bd=d;bc=c;}}return bc;}
+function clsOn(sh){const d={};for(const c of LANES){let m=d2(sh,TPL.on[c]);for(const x of TPL.onx[c])m=Math.min(m,d2(sh,x));d[c]=m;}const b=d.a<=d.n?'a':'n';return d.h<d[b]*.7?'h':b;}
 function clsSt(sh){return d2(sh,TPL.st.a)<=d2(sh,TPL.st.n)?'a':'n';}
-function onset(now,v){VD.v=true;VD.offN=0;VD.pend=true;VD.onT=now-.012;VD.buf=[Float32Array.from(F.sh)];VD.base=null;VD.cur=null;VD.runL=null;VD.runN=0;VD.pk=v;VD.lo=v;}
+function onset(now,v){VD.v=true;VD.offN=0;VD.pend=true;VD.onT=now-.012;VD.buf=[Float32Array.from(F.sh)];VD.base=null;VD.cur=null;VD.runL=null;VD.runN=0;VD.pk=v;VD.lo=v;VD.lock=false;}
 function detect(now,emit){
   const v=F.db;
   if(!VD.v){
@@ -319,17 +325,18 @@ function detect(now,emit){
   VD.offN=0;
   /* 声が切れ切らないまま次の声が来た時（深く沈んで、また立ち上がった）も、新しい声として扱う */
   if(!VD.pend&&VD.pk-VD.lo>=14&&v-VD.lo>=10&&VD.lo<VD.on+8){onset(now,v);return;}
-  if(VD.pend){VD.buf.push(Float32Array.from(F.sh));if(VD.buf.length>=3)fin(now,emit);return;}
-  if(!TPL||now<VD.holdT||v<VD.on+2)return;
+  if(VD.pend){VD.buf.push(Float32Array.from(F.sh));if(VD.buf.length>=4)fin(now,emit);return;}
+  if(!TPL||VD.lock||now<VD.holdT||v<VD.on+2||v<VD.pk-18)return;
   const l=clsSt(F.sh);VD.cur=l;
+  /* 音の切り替わりは4フレーム続いた時だけ数える（消えていく声の尻尾を拾わないため） */
   if(l===VD.base){VD.runL=null;VD.runN=0;return;}
-  if(l===VD.runL){if(++VD.runN>=3){VD.base=l;VD.runL=null;VD.runN=0;emit(l,VD.runT);}}
+  if(l===VD.runL){if(++VD.runN>=4){VD.base=l;VD.runL=null;VD.runN=0;emit(l,VD.runT);}}
   else{VD.runL=l;VD.runN=1;VD.runT=now-.012;}
 }
 function fin(now,emit){
   VD.pend=false;if(!TPL)return;
   const n=VD.buf.length,av=new Float32Array(NB);for(const f of VD.buf)for(let i=0;i<NB;i++)av[i]+=f[i]/n;
-  const c=clsOn(av);VD.base=c==='h'?'a':c;VD.cur=c;VD.holdT=now+.12;emit(c,VD.onT);
+  const c=clsOn(av);VD.base=c==='h'?'a':c;VD.cur=c;VD.holdT=now+.1;VD.lock=c==='h';emit(c,VD.onT);
 }
 
 /* ---------- 声の登録 ---------- */
@@ -354,17 +361,17 @@ function calTick(now){
   if(v>=VD.off){CAL.offN=0;if(CAL.cap.length<60)CAL.cap.push(Float32Array.from(F.sh));return;}
   if(++CAL.offN<3)return;
   const f=CAL.cap;CAL.cap=null;
-  if(f.length<(c==='h'?3:5)){calMsg('短すぎた。もう少しはっきり。');return;}
-  CAL.u[c].push({on:avgF(f.slice(0,3)),st:f.length>5?avgF(f.slice(4,40)):null});
+  if(f.length<(c==='h'?4:6)){calMsg('短すぎた。もう少しはっきり。');return;}
+  CAL.u[c].push({on:avgF(f.slice(0,4)),st:f.length>6?avgF(f.slice(5,40)):null});
   CAL.got++;
   if(CAL.got>=3){if(CAL.step<3){CAL.step++;CAL.got=0;}else{buildTpl();CAL.step=4;}CAL.wait=now+.5;}
   calUI();
 }
 function buildTpl(){
-  const on={},st={};
-  for(const c of LANES)on[c]=Array.from(avgF(CAL.u[c].map(u=>u.on)));
+  const on={},onx={},st={};
+  for(const c of LANES){on[c]=Array.from(avgF(CAL.u[c].map(u=>u.on)));onx[c]=CAL.u[c].map(u=>Array.from(u.on));}
   for(const c of ['a','n']){const s=CAL.u[c].map(u=>u.st).filter(Boolean);st[c]=Array.from(avgF(s.length?s:CAL.u[c].map(u=>u.on)));}
-  TPL={v:1,on,st};save('an.voice',TPL);$('bQuick').classList.remove('hide');
+  TPL={v:2,on,onx,st};save('an.voice',TPL);$('bQuick').classList.remove('hide');
 }
 function calUI(){
   const s=CAL.step,c=CSTEP[s];
@@ -490,7 +497,7 @@ function drawField(ch,T,real,now){
   for(let k=Math.max(0,Math.floor(T/ml));k<9999;k++){const y=jy-(k*ml-T)*pps;if(y<top-40)break;if(y<=jy){g.fillStyle=C.ln2;g.fillRect(fx,Math.round(y),fw,1);}}
   for(let i=0;i<3;i++){const c=LANES[i],a=real?1-(now-G.beam[c])/.22:demoFlash(ch,T,c);if(a>0){const hh=(jy-top)*.6,gr=g.createLinearGradient(0,jy,0,jy-hh);gr.addColorStop(0,rgba(NC[c],.3*a));gr.addColorStop(1,rgba(NC[c],0));g.fillStyle=gr;g.fillRect(fx+i*lw+1,jy-hh,lw-1,hh);}}
   const ph=T>0?(T/beat)%1:1,pulse=Math.max(0,1-ph*4);
-  g.save();g.shadowColor=C.red;g.shadowBlur=6+12*pulse;g.fillStyle=C.red;g.fillRect(fx-8,jy-2,fw+16,4);g.restore();
+  g.save();g.shadowColor=C.acc;g.shadowBlur=6+12*pulse;g.fillStyle=C.acc;g.fillRect(fx-8,jy-2,fw+16,4);g.restore();
   g.save();g.beginPath();g.rect(fx,top,fw,jy-top+30);g.clip();
   for(const n of ch.notes){
     const dy=(n.t-T)*pps;if(dy>jy-top+40)break;
@@ -517,7 +524,7 @@ function drawField(ch,T,real,now){
     g.strokeStyle=lit?NC[c]:C.ln2;g.lineWidth=1;g.strokeRect(x+4.5,ky+.5,lw-9,kh-1);
     g.fillStyle=lit?NC[c]:rgba(NC[c],.5);g.font=Math.round(Math.min(34,kh*.44))+'px '+FK;g.textAlign='center';g.textBaseline='middle';g.fillText(KANA[c],x+lw/2,ky+kh/2+1);
   }
-  if(micOk){const lv=Math.max(0,Math.min(1,(F.db-VD.noise)/42)),tx=Math.max(0,Math.min(1,(VD.on-VD.noise)/42)),my=ky+kh+9;g.fillStyle='#1a1a22';g.fillRect(fx+4,my,fw-8,3);g.fillStyle=VD.v?C.ink:C.dim;g.fillRect(fx+4,my,(fw-8)*lv,3);g.fillStyle=C.red;g.fillRect(fx+4+(fw-8)*tx-1,my-3,2,9);}
+  if(micOk){const lv=Math.max(0,Math.min(1,(F.db-VD.noise)/42)),tx=Math.max(0,Math.min(1,(VD.on-VD.noise)/42)),my=ky+kh+9;g.fillStyle='#1a1a22';g.fillRect(fx+4,my,fw-8,3);g.fillStyle=VD.v?C.ink:C.dim;g.fillRect(fx+4,my,(fw-8)*lv,3);g.fillStyle=C.acc;g.fillRect(fx+4+(fw-8)*tx-1,my-3,2,9);}
 }
 function bigText(s,y){g.textAlign='center';g.textBaseline='middle';g.fillStyle=C.ink;g.font='italic 800 56px '+FB;g.fillText(s,L.fx+L.fw/2,y);}
 function drawPlayText(ch,T,real,now){
@@ -531,10 +538,10 @@ function drawPlayText(ch,T,real,now){
     g.fillStyle=C.dim;g.font='700 14px '+FB;g.fillText('COMBO',cx,y+20);
   }
   if(jd&&age<.6){
-    const k={p:'PERFECT',gr:'GREAT',gd:'GOOD',m:'MISS'}[jd],col={p:C.ink,gr:C.ice,gd:C.dim,m:C.red}[jd],sc=1+.22*Math.max(0,1-age/.08),y=top+(jy-top)*.6;
+    const k={p:'PERFECT',gr:'GREAT',gd:'GOOD',m:'MISS'}[jd],col={p:C.ink,gr:C.ice,gd:C.dim,m:C.dim}[jd],sc=1+.22*Math.max(0,1-age/.08),y=top+(jy-top)*.6;
     g.save();g.translate(cx,y);g.scale(sc,sc);g.textAlign='center';g.textBaseline='middle';g.font='italic 800 38px '+FB;
-    if(jd==='p'){g.shadowColor=C.red;g.shadowBlur=14;}g.fillStyle=col;g.fillText(k,0,0);g.restore();
-    if(real&&dd!==undefined&&jd!=='p'&&jd!=='m'){g.textAlign='center';g.textBaseline='middle';g.font='700 16px '+FB;g.fillStyle=dd<0?C.ice:C.red;g.fillText((dd<0?'FAST ':'SLOW ')+Math.round(Math.abs(dd)*1000)+'ms',cx,y+30);}
+    if(jd==='p'){g.shadowColor=C.acc;g.shadowBlur=14;}g.fillStyle=col;g.fillText(k,0,0);g.restore();
+    if(real&&dd!==undefined&&jd!=='p'&&jd!=='m'){g.textAlign='center';g.textBaseline='middle';g.font='700 16px '+FB;g.fillStyle=dd<0?C.ice:C.warn;g.fillText((dd<0?'FAST ':'SLOW ')+Math.round(Math.abs(dd)*1000)+'ms',cx,y+30);}
   }
   if(real&&ch.notes.length){
     const f=ch.notes[0].t,beat=ch.step*2,y=top+(jy-top)*.45;
@@ -550,16 +557,16 @@ function drawHud(){
   g.textAlign='right';g.fillStyle=C.dim;g.font='700 12px '+FB;g.fillText('SCORE',rx,y0+9);
   digits(pad7(G.pts/G.ch.total*1e6),rx,y0+42,32,C.ink);
   const gy=y0+56,n=50,gap=1,sw=(fw-4-(n-1)*gap)/n,fill=Math.floor(G.gauge/2);
-  for(let i=0;i<n;i++){g.fillStyle=i<fill?(i<35?C.red:C.ink):'#191920';g.fillRect(fx+2+i*(sw+gap),gy,sw,9);}
+  for(let i=0;i<n;i++){g.fillStyle=i<fill?(i<35?'rgba(0,255,133,.42)':C.acc):'#191920';g.fillRect(fx+2+i*(sw+gap),gy,sw,9);}
   g.fillStyle=C.ink;g.fillRect(Math.round(fx+2+35*(sw+gap)-1),gy-3,1,15);
   g.font='700 12px '+FB;g.textAlign='left';g.fillStyle=C.dim;g.fillText('GAUGE',fx+2,gy+23);
-  g.textAlign='right';g.fillStyle=G.gauge>=70?C.ink:C.red;g.fillText(Math.floor(G.gauge)+'%',rx,gy+23);
+  g.textAlign='right';g.fillStyle=G.gauge>=70?C.acc:C.dim;g.fillText(Math.floor(G.gauge)+'%',rx,gy+23);
   if(W>=760){
     const ly=L.top+20,ls=fx-30,rs=fx+fw+30;
     g.textAlign='right';g.fillStyle=C.ink;g.font='italic 800 46px '+FB;g.fillText('A/N',ls,ly+30);
     [['SPEED','×'+ST.speed.toFixed(1)],['OFFSET',(ST.offset>=0?'+':'')+ST.offset+'ms'],['BGM',ST.bgm?'ON':'OFF']].forEach((r,i)=>{g.fillStyle=C.dim;g.font='700 13px '+FB;g.fillText(r[0],ls,ly+76+i*48);g.fillStyle=C.ink;g.font='700 24px '+FB;g.fillText(r[1],ls,ly+100+i*48);});
     g.textAlign='left';
-    [['PERFECT',G.n.p,C.ink],['GREAT',G.n.gr,C.ice],['GOOD',G.n.gd,C.dim],['MISS',G.n.m,C.red],['FAST',G.fast,C.ice],['SLOW',G.slow,C.red]].forEach((r,i)=>{g.fillStyle=r[2];g.font='700 13px '+FB;g.fillText(r[0],rs,ly+12+i*46);g.fillStyle=C.ink;g.font='700 26px '+FB;g.fillText(String(r[1]),rs,ly+38+i*46);});
+    [['PERFECT',G.n.p,C.ink],['GREAT',G.n.gr,C.ice],['GOOD',G.n.gd,C.dim],['MISS',G.n.m,C.dim],['FAST',G.fast,C.ice],['SLOW',G.slow,C.warn]].forEach((r,i)=>{g.fillStyle=r[2];g.font='700 13px '+FB;g.fillText(r[0],rs,ly+12+i*46);g.fillStyle=C.ink;g.font='700 26px '+FB;g.fillText(String(r[1]),rs,ly+38+i*46);});
   }
 }
 let demo=null;const demoT0=performance.now()/1000-6;
