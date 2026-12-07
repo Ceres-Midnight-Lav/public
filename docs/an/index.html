@@ -272,7 +272,7 @@ function rgba(h,a){let c=RG[h];if(!c)c=RG[h]=[parseInt(h.slice(1,3),16),parseInt
 const load=k=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const ST=Object.assign({speed:2,offset:50,bgm:false,sens:5},load('an.set')||{});
-let TPL=load('an.voice');if(!TPL||TPL.v!==2)TPL=null;
+let TPL=load('an.voice');if(!TPL||TPL.v!==3)TPL=null;
 const BEST=load('an.best')||{};
 const pad7=n=>String(Math.max(0,Math.min(9999999,Math.round(n)))).padStart(7,'0');
 
@@ -339,12 +339,13 @@ function readMic(){
 }
 
 /* ---------- 声の聞き分け ---------- */
-const VD={noise:-60,base0:-60,on:-46,off:-52,v:false,offN:0,pend:false,onT:0,buf:[],base:null,cur:null,runL:null,runN:0,runT:0,holdT:0,pk:-120,lo:-120,lock:false,strong:0,baseN:0};
+const VD={noise:-60,base0:-60,on:-46,off:-52,v:false,offN:0,pend:false,onT:0,buf:[],base:null,cur:null,runL:null,runN:0,runT:0,holdT:0,pk:-120,lo:-120,lock:false,strong:0,baseN:0,fade:false,runV2:-120};
 function setThr(){VD.on=Math.max(VD.noise+24-ST.sens*2,-62);VD.off=VD.on-8;}
 const d2=(a,b)=>{let s=0;for(let i=0;i<NB;i++){const d=a[i]-b[i];s+=d*d;}return s};
 function clsOn(sh){const d={};for(const c of LANES){let m=d2(sh,TPL.on[c]);for(const x of TPL.onx[c])m=Math.min(m,d2(sh,x));d[c]=m;}const b=d.a<=d.n?'a':'n';return d.h<d[b]*.7?'h':b;}
-function clsSt(sh){return d2(sh,TPL.st.a)<=d2(sh,TPL.st.n)?'a':'n';}
-function onset(now,v){VD.v=true;VD.offN=0;VD.pend=true;VD.onT=now-.012;VD.buf=[Float32Array.from(F.sh)];VD.base=null;VD.cur=null;VD.runL=null;VD.runN=0;VD.pk=v;VD.lo=v;VD.lock=false;VD.strong=1;VD.baseN=0;}
+/* 声を切らずに来る「ん」は、単体の「ん」の手本と「あん」の中の「ん」の手本の近い方で比べる */
+function clsSt(sh){const da=d2(sh,TPL.st.a);let dn=d2(sh,TPL.st.n);if(TPL.st.an)dn=Math.min(dn,d2(sh,TPL.st.an));return da<=dn?'a':'n';}
+function onset(now,v){VD.v=true;VD.offN=0;VD.pend=true;VD.onT=now-.012;VD.buf=[Float32Array.from(F.sh)];VD.base=null;VD.cur=null;VD.runL=null;VD.runN=0;VD.pk=v;VD.lo=v;VD.lock=false;VD.strong=1;VD.baseN=0;VD.fade=false;}
 function detect(now,emit){
   const v=F.db;
   if(!VD.v){
@@ -353,71 +354,85 @@ function detect(now,emit){
     return;
   }
   if(v>VD.pk){VD.pk=v;VD.lo=v;}else if(v<VD.lo)VD.lo=v;
-  /* 声の終わりは4フレーム静かになってから。しきい値を越えたフレームが5つ未満の短い音（雑音）と、弱いまま終わった音は数えない */
-  if(v<VD.off){if(++VD.offN>=4){if(VD.pend&&VD.strong>=5&&VD.pk>=VD.on+3)fin(now,emit);VD.pend=false;VD.v=false;VD.cur=null;VD.base=null;}return;}
+  /* 声の終わりは4フレーム静かになってから。しきい値を越えたフレームが4つ未満の短い音（雑音）と、弱いまま終わった音は数えない */
+  if(v<VD.off){if(++VD.offN>=4){if(VD.pend&&VD.strong>=4&&VD.pk>=VD.on+3)fin(now,emit);VD.pend=false;VD.v=false;VD.cur=null;VD.base=null;}return;}
   VD.offN=0;if(v>=VD.on)VD.strong++;
   /* 声が切れ切らないまま次の声が来た時（深く沈んで、また立ち上がった）も、新しい声として扱う */
   if(!VD.pend&&VD.pk-VD.lo>=14&&v-VD.lo>=10&&VD.lo<VD.on+8){onset(now,v);return;}
   /* 出だしが弱い声は、はっきり強くなるまで待ってから聞き分ける */
-  if(VD.pend){VD.buf.push(Float32Array.from(F.sh));if(VD.strong>=5&&VD.pk>=VD.on+3)fin(now,emit);else if(VD.buf.length>=12){VD.pend=false;VD.lock=true;}return;}
+  if(VD.pend){VD.buf.push(Float32Array.from(F.sh));if(VD.strong>=4&&VD.pk>=VD.on+3)fin(now,emit);else if(VD.buf.length>=12){VD.pend=false;VD.lock=true;}return;}
   if(!TPL||VD.lock||now<VD.holdT||v<VD.on+2||v<VD.pk-18)return;
   const l=clsSt(F.sh);VD.cur=l;
-  /* 音の切り替わりは新しい音が4フレーム数えられた時だけ（消えていく声の尻尾を拾わないため）。1フレームだけ元の音に戻るブレは許し、切り替わりの時刻は最初のフレームに置く */
+  /* 音の切り替わりは新しい音が3フレーム（約0.05秒）続いた時に数える。速い「あん」の短い「ん」を拾うため。
+     1フレームだけ元の音に戻るブレは許し、時刻は最初のフレームに置く。
+     2フレーム目から3フレーム目で6dB以上落ちていたら、消えていく声の尻尾として数えない */
+  if(VD.fade){if(v>VD.runV2)VD.fade=false;else return;}
   if(l===VD.base){if(++VD.baseN>=2){VD.runL=null;VD.runN=0;}return;}
   VD.baseN=0;
   if(VD.runL!==l){VD.runL=l;VD.runN=0;VD.runT=now-.028;}
-  if(++VD.runN>=4){VD.base=l;VD.runL=null;VD.runN=0;emit(l,VD.runT);}
+  if(++VD.runN===2)VD.runV2=v;
+  if(VD.runN>=3){VD.runL=null;VD.runN=0;if(v<VD.runV2-6){VD.fade=true;return;}VD.base=l;emit(l,VD.runT);}
 }
 function fin(now,emit){
   VD.pend=false;if(!TPL)return;
   const n=VD.buf.length,av=new Float32Array(NB);for(const f of VD.buf)for(let i=0;i<NB;i++)av[i]+=f[i]/n;
-  const c=clsOn(av);VD.base=c==='h'?'a':c;VD.cur=c;VD.holdT=now+.1;VD.lock=c==='h';emit(c,VD.onT);
+  const c=clsOn(av);VD.base=c==='h'?'a':c;VD.cur=c;VD.holdT=now+.02;VD.lock=c==='h';emit(c,VD.onT);
 }
 
 /* ---------- 声の登録 ---------- */
-const CSTEP=[null,'a','n','h'];
-const CAL={step:0,t0:0,nb:[],got:0,u:{a:[],n:[],h:[]},cap:null,offN:0,wait:0,quick:false,mt:0};
+const CSTEP=[null,'a','n','h','an'],CT=5,CLBL={a:'あ',n:'ん',h:'ひぁ',an:'あん'};
+const CAL={step:0,t0:0,nb:[],got:0,u:{a:[],n:[],h:[],an:[]},cap:null,offN:0,wait:0,quick:false,mt:0};
 function avgF(arr){const o=new Float32Array(NB);for(const f of arr)for(let i=0;i<NB;i++)o[i]+=f[i]/arr.length;return o;}
 function calStart(quick){
-  Object.assign(CAL,{step:0,t0:actx.currentTime,nb:[],got:0,u:{a:[],n:[],h:[]},cap:null,offN:0,wait:0,quick});
+  Object.assign(CAL,{step:0,t0:actx.currentTime,nb:[],got:0,u:{a:[],n:[],h:[],an:[]},cap:null,offN:0,wait:0,quick});
   VD.v=false;VD.pend=false;show('cal');calUI();
 }
 function calTick(now){
   const v=F.db;
   if(CAL.step===0){
     CAL.nb.push(v);
-    if(now-CAL.t0>1.2){const s=CAL.nb.slice().sort((x,y)=>x-y);VD.noise=VD.base0=Math.max(-90,Math.min(-28,s[Math.floor(s.length*.7)]||-60));setThr();CAL.step=CAL.quick?4:1;CAL.got=0;CAL.wait=now+.3;if(CAL.step===4)cntReset();calUI();}
+    if(now-CAL.t0>1.2){const s=CAL.nb.slice().sort((x,y)=>x-y);VD.noise=VD.base0=Math.max(-90,Math.min(-28,s[Math.floor(s.length*.7)]||-60));setThr();CAL.step=CAL.quick?CT:1;CAL.got=0;CAL.wait=now+.3;if(CAL.step===CT)cntReset();calUI();}
     return;
   }
-  if(CAL.step===4){detect(now,lamp);return;}
+  if(CAL.step===CT){detect(now,lamp);return;}
   if(now<CAL.wait)return;
   const c=CSTEP[CAL.step];
   if(!CAL.cap){if(v>VD.on){CAL.cap=[Float32Array.from(F.sh)];CAL.offN=0;}return;}
   if(v>=VD.off){CAL.offN=0;if(CAL.cap.length<60)CAL.cap.push(Float32Array.from(F.sh));return;}
   if(++CAL.offN<3)return;
   const f=CAL.cap;CAL.cap=null;
-  if(f.length<(c==='h'?4:6)){calMsg('短すぎて聞き取れませんでした。もう少し長めに、はっきり言ってください。');return;}
-  CAL.u[c].push({on:avgF(f.slice(0,4)),st:f.length>6?avgF(f.slice(5,40)):null});
+  if(f.length<(c==='h'?4:c==='an'?10:6)){calMsg('短すぎて聞き取れませんでした。もう少し長めに、はっきり言ってください。');return;}
+  if(c==='an')CAL.u.an.push({f:f.slice(0,60)});
+  else CAL.u[c].push({on:avgF(f.slice(0,4)),st:f.length>6?avgF(f.slice(5,40)):null});
   CAL.got++;
-  if(CAL.got>=3){if(CAL.step<3){CAL.step++;CAL.got=0;}else{buildTpl();CAL.step=4;cntReset();}CAL.wait=now+.5;}
+  if(CAL.got>=3){if(CAL.step<CT-1){CAL.step++;CAL.got=0;}else{buildTpl();CAL.step=CT;cntReset();}CAL.wait=now+.5;}
   calUI();
+}
+/* 「あん」の録音を、前半（あ）と後半（ん）の境目で2つに分けて、後半を「あんの中のん」の手本にする */
+function splitAn(fr){
+  const n=fr.length;if(n<10)return null;let best=-1,bc=1e18;
+  for(let k=5;k<=n-4;k++){const L=avgF(fr.slice(2,k)),R=avgF(fr.slice(k,n-1));let c=0;for(let i=2;i<k;i++)c+=d2(fr[i],L);for(let i=k;i<n-1;i++)c+=d2(fr[i],R);if(c<bc){bc=c;best=k;}}
+  return best<0?null:avgF(fr.slice(best+1,n-1));
 }
 function buildTpl(){
   const on={},onx={},st={};
   for(const c of LANES){on[c]=Array.from(avgF(CAL.u[c].map(u=>u.on)));onx[c]=CAL.u[c].map(u=>Array.from(u.on));}
   for(const c of ['a','n']){const s=CAL.u[c].map(u=>u.st).filter(Boolean);st[c]=Array.from(avgF(s.length?s:CAL.u[c].map(u=>u.on)));}
-  TPL={v:2,on,onx,st};save('an.voice',TPL);$('bQuick').classList.remove('hide');
+  const an=CAL.u.an.map(u=>splitAn(u.f)).filter(Boolean);st.an=an.length?Array.from(avgF(an)):st.n;
+  TPL={v:3,on,onx,st};save('an.voice',TPL);$('bQuick').classList.remove('hide');
 }
 function calUI(){
   const s=CAL.step,c=CSTEP[s];
-  $('calStep').textContent=s<4?'STEP '+(s+1)+'/4':'CHECK';
-  $('calName').textContent=s===0?'周りの音を測る':s<4?'声を登録する':'聞き分けの確認';
-  const k=$('calKana');k.textContent=s===0?'・・・':s<4?KANA[c]:'';k.className='calKana k'+(c?' c'+c:'')+(s===4?' hide':'');
-  $('calMsg').textContent=s===0?'周りの音の大きさを測っています。少しだけ静かにしてください。':s<4?'「'+KANA[c]+'」と3回言ってください。1回ごとに少し間を空けてください。':'';
-  $('calMsg').classList.toggle('hide',s===4);
+  $('calStep').textContent=s<CT?'STEP '+(s+1)+'/'+CT:'CHECK';
+  $('calName').textContent=s===0?'周りの音を測る':s<CT?'声を登録する':'聞き分けの確認';
+  const k=$('calKana');
+  if(c==='an')k.innerHTML='<span class="ca">あ</span><span class="cn">ん</span>';else k.textContent=s===0?'・・・':s<CT?CLBL[c]:'';
+  k.className='calKana k'+(c&&c!=='an'?' c'+c:'')+(s===CT?' hide':'');
+  $('calMsg').textContent=s===0?'周りの音の大きさを測っています。少しだけ静かにしてください。':c==='an'?'「あん」と3回言ってください。「あ」から「ん」へ、声を切らずにつなげてください。':s<CT?'「'+CLBL[c]+'」と3回言ってください。1回ごとに少し間を空けてください。':'';
+  $('calMsg').classList.toggle('hide',s===CT);
   document.querySelectorAll('.slots i').forEach((el,i)=>el.classList.toggle('on',i<CAL.got));
-  $('slots').classList.toggle('hide',s===0||s===4);
-  $('calTest').classList.toggle('hide',s!==4);
+  $('slots').classList.toggle('hide',s===0||s===CT);
+  $('calTest').classList.toggle('hide',s!==CT);
 }
 function calMsg(t){$('calMsg').textContent=t;clearTimeout(CAL.mt);CAL.mt=setTimeout(calUI,1300);}
 function calMeter(){const lo=VD.noise-6,sp=48;$('mLv').style.width=(Math.max(0,Math.min(1,(F.db-lo)/sp))*100).toFixed(1)+'%';$('mThr').style.left=(Math.max(0,Math.min(1,(VD.on-lo)/sp))*100).toFixed(1)+'%';}
